@@ -1,6 +1,6 @@
 import { type Dimension, type Entity, type Vector3, world } from "@minecraft/server";
 import { MinecraftEffectTypes } from "@minecraft/vanilla-data";
-import { spreadParticles } from "../../tools/shared/particles";
+import { spreadParticles } from "../../tools/helpers/particles";
 
 function iceBomb(dimension: Dimension, at: Vector3, source: Entity | undefined): void {
 	const hitEntities: Entity[] = dimension.getEntities({ location: at, maxDistance: 5 });

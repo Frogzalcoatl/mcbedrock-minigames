@@ -40,6 +40,7 @@ import { DeathTimeTracker } from "./tools/deathTimeTracker";
 import { beamFromEntity } from "./tools/helpers/beam";
 import { throwFireballFromEntity } from "./tools/helpers/fireball";
 import { entityLeap } from "./tools/helpers/leap";
+import { beamParticles, spreadParticles } from "./tools/helpers/particles";
 import { deathMessageFormat } from "./tools/helpers/textFormatting";
 import {
 	type ItemCooldownCompleteEvent,
@@ -57,7 +58,6 @@ import { kitSelectionForm } from "./tools/kits/form";
 import { type Kit, KitManager, kitArmorDurability } from "./tools/kits/manager";
 import { ProjectileTracker } from "./tools/projectileTracker";
 import { teleportLocationDefault } from "./tools/shared/locations";
-import { beamParticles, spreadParticles } from "./tools/shared/particles";
 import { registerSimulatedPlayerCommands } from "./tools/simulatedPlayers/commands";
 import { SimulatedPlayerManager } from "./tools/simulatedPlayers/manager";
 import type {
