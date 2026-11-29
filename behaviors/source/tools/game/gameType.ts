@@ -96,12 +96,8 @@ export class GameType {
 
 	private queueRandomGame(player: Player): boolean {
 		const index: number = Math.floor(Math.random() * this.instances.length);
-		const game: Game | undefined = this.instances[index];
-		if (game?.join(player)) {
-			return true;
-		}
-		// Check if the other games are available if random game failed
-		for (let i = 1; i < this.instances.length; i++) {
+		// Check if games are available, starting at random index
+		for (let i = 0; i < this.instances.length; i++) {
 			const current: Game | undefined = this.instances[(index + i) % this.instances.length];
 			if (
 				current !== undefined &&

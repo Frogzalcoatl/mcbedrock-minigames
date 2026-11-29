@@ -44,7 +44,9 @@ export class JavaGoldenApple {
 		const playerAbsorption: Effect | undefined = event.source.getEffect(
 			MinecraftEffectTypes.Absorption,
 		);
-		if (playerAbsorption !== undefined) {
+		if (playerAbsorption === undefined) {
+			this._playerAbsorption.delete(event.source.id);
+		} else {
 			this._playerAbsorption.set(event.source.id, playerAbsorption);
 		}
 	};
@@ -68,6 +70,7 @@ export class JavaGoldenApple {
 		}
 		event.source.removeEffect(MinecraftEffectTypes.Absorption);
 		event.source.addEffect(MinecraftEffectTypes.Absorption, duration, { amplifier: amplifier });
+		this._playerAbsorption.delete(event.source.id);
 	};
 
 	private playerLeave = (event: PlayerLeaveAfterEvent): void => {
@@ -88,6 +91,7 @@ export class JavaGoldenApple {
 			world.afterEvents.itemStartUse.unsubscribe(this.itemStartUse);
 			world.afterEvents.itemCompleteUse.unsubscribe(this.itemCompleteUse);
 			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
+			this._playerAbsorption.clear();
 			this._isInitialized = false;
 		}
 	}

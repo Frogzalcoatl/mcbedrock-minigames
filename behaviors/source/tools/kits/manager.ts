@@ -53,7 +53,6 @@ export class KitManager {
 			EntityComponentTypes.Inventory,
 		);
 		if (equippable !== undefined) {
-			// if a kit equipment slot proeprty is undefined, the slot is cleared.
 			if (kit.helmet) {
 				setEquipmentSafe(equippable, EquipmentSlot.Head, kit.helmet, inventory, entity);
 			}
@@ -106,12 +105,14 @@ export class KitManager {
 	public init(): void {
 		if (!this._isInitialized) {
 			world.afterEvents.playerLeave.subscribe(this.playerLeave);
+			this._isInitialized = true;
 		}
 	}
 
 	public shutdown(): void {
 		if (this._isInitialized) {
 			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
+			this._isInitialized = false;
 		}
 	}
 }

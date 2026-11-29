@@ -5,8 +5,8 @@ import { PlayerManager } from "../shared/playerManager";
 
 // biome-ignore assist/source/useSortedKeys: enum style
 export const GameJoinResult = {
-	Success: 0,
-	Failure: 1,
+	Failure: 0,
+	Success: 1,
 	Spectate: 2,
 };
 export type GameJoinResult = (typeof GameJoinResult)[keyof typeof GameJoinResult];

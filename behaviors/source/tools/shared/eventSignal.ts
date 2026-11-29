@@ -19,7 +19,8 @@ export class EventSignal<T> {
 	}
 
 	public triggerEvent(event: T): void {
-		for (const callback of this._callbacks) {
+		// Copy this._callbacks in case caller unsubscribes during this loop
+		for (const callback of [...this._callbacks]) {
 			try {
 				callback(event);
 			} catch (error) {
