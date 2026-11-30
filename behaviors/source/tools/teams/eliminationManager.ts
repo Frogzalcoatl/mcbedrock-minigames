@@ -1,9 +1,4 @@
-import {
-	type Player,
-	type PlayerLeaveAfterEvent,
-	type PlayerSpawnAfterEvent,
-	system,
-} from "@minecraft/server";
+import { type Player, type PlayerLeaveAfterEvent, system } from "@minecraft/server";
 import { EventSignal } from "../shared/eventSignal";
 import { type TeleportLocation, teleportLocation } from "../shared/locations";
 import { PlayerManager } from "../shared/playerManager";
@@ -20,11 +15,16 @@ export interface PlayerEliminationEvent {
 	playerName: string;
 }
 
+export interface EliminationSpawnEvent {
+	initialSpawn: boolean;
+	player: Player;
+}
+
 export class EliminationManager {
 	public canRespawn: boolean;
 	public respawnTimeTicks: number;
 	public spawnPoint: TeleportLocation;
-	public readonly onSpawn: EventSignal<PlayerSpawnAfterEvent>;
+	public readonly onSpawn: EventSignal<EliminationSpawnEvent>;
 	public readonly onRespawnTick: EventSignal<PlayerRespawnTickEvent>;
 	public readonly onPlayerElimination: EventSignal<PlayerEliminationEvent>;
 	public readonly onFinalElimination: EventSignal<EliminationManager>;
