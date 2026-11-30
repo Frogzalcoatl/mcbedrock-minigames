@@ -8,8 +8,8 @@ import {
 import { EventSignal } from "./shared/eventSignal";
 
 export interface ChatCooldownRejectEvent {
-	message: string;
-	sender: Player;
+	readonly message: string;
+	readonly sender: Player;
 	ticksRemaining: number;
 }
 
@@ -22,10 +22,11 @@ export interface ChatCooldownAcceptEvent {
 
 export class ChatCooldownManager {
 	public cooldownTicks: number;
-	public readonly onChatAccept: EventSignal<ChatCooldownAcceptEvent>;
-	public readonly onChatReject: EventSignal<ChatCooldownRejectEvent>;
+	public readonly onChatAccept: EventSignal<ChatCooldownAcceptEvent>; // restricted execution
+	public readonly onChatReject: EventSignal<ChatCooldownRejectEvent>; // restricted execution
 	public isBypassed: ((player: Player) => boolean) | null;
 	private readonly _timestamps: Map<string, number>;
+	private _isInitialized: boolean;
 
 	public constructor(cooldownTicks: number) {
 		this.cooldownTicks = cooldownTicks;
@@ -33,6 +34,7 @@ export class ChatCooldownManager {
 		this.onChatReject = new EventSignal();
 		this.isBypassed = null;
 		this._timestamps = new Map();
+		this._isInitialized = false;
 	}
 
 	private chatSend = (event: ChatSendBeforeEvent): void => {
@@ -73,12 +75,19 @@ export class ChatCooldownManager {
 	};
 
 	public init(): void {
-		world.beforeEvents.chatSend.subscribe(this.chatSend);
-		world.afterEvents.playerLeave.subscribe(this.playerLeave);
+		if (!this._isInitialized) {
+			world.beforeEvents.chatSend.subscribe(this.chatSend);
+			world.afterEvents.playerLeave.subscribe(this.playerLeave);
+			this._isInitialized = true;
+		}
 	}
 
 	public shutdown(): void {
-		world.beforeEvents.chatSend.unsubscribe(this.chatSend);
-		world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
+		if (this._isInitialized) {
+			world.beforeEvents.chatSend.unsubscribe(this.chatSend);
+			world.afterEvents.playerLeave.unsubscribe(this.playerLeave);
+			this._timestamps.clear();
+			this._isInitialized = false;
+		}
 	}
 }
