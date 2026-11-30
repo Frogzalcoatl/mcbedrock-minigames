@@ -8,7 +8,7 @@ import { EventSignal } from "../shared/eventSignal";
 import { type TeleportLocation, teleportLocation } from "../shared/locations";
 import { PlayerManager } from "../shared/playerManager";
 
-export interface PlayerRespawnEvent {
+export interface PlayerRespawnTickEvent {
 	isInitialTick: boolean;
 	player: Player;
 	ticksRemaining: number;
@@ -25,7 +25,7 @@ export class EliminationManager {
 	public respawnTimeTicks: number;
 	public spawnPoint: TeleportLocation;
 	public readonly onSpawn: EventSignal<PlayerSpawnAfterEvent>;
-	public readonly onRespawnTick: EventSignal<PlayerRespawnEvent>;
+	public readonly onRespawnTick: EventSignal<PlayerRespawnTickEvent>;
 	public readonly onPlayerElimination: EventSignal<PlayerEliminationEvent>;
 	public readonly onFinalElimination: EventSignal<EliminationManager>;
 	private readonly _players: PlayerManager;
@@ -101,11 +101,14 @@ export class EliminationManager {
 
 	public clearPlayers(): void {
 		this.clearAllRespawnIntervals();
-		this._players.clear();
+		for (const p of this._players.getPlayerIds()) {
+			this._players.remove(p);
+			EliminationManager._globalPlayers.delete(p);
+		}
 	}
 
 	public shutdown(): void {
-		this.clearAllRespawnIntervals();
+		this.clearPlayers();
 		this._players.shutdown();
 	}
 
@@ -133,7 +136,7 @@ export class EliminationManager {
 				playerName: p.name,
 			});
 		}
-		this._players.clear();
+		this.clearPlayers();
 		if (oldPlayerCount > 0) {
 			this.onFinalElimination.triggerEvent(this);
 		}

@@ -60,10 +60,10 @@ import { ProjectileTracker } from "./tools/projectileTracker";
 import { teleportLocationDefault } from "./tools/shared/locations";
 import { registerSimulatedPlayerCommands } from "./tools/simulatedPlayers/commands";
 import { SimulatedPlayerManager } from "./tools/simulatedPlayers/manager";
-import type {
+import {
 	EliminationManager,
-	PlayerEliminationEvent,
-	PlayerRespawnEvent,
+	type PlayerEliminationEvent,
+	type PlayerRespawnTickEvent,
 } from "./tools/teams/eliminationManager";
 import { EliminationManagerAutoRespawn } from "./tools/teams/eliminationManagerAutoRespawn";
 import { Team } from "./tools/teams/team";
@@ -104,8 +104,7 @@ javaGoldenApple.init();
 
 const waitingRoom = new WaitingRoom({
 	countdownDurationSeconds: 15,
-	maxPlayersForCompletion: 8,
-	minPlayersForCompletion: 2,
+	maxPlayers: 8,
 	playersToStartCountdown: 4,
 });
 
@@ -135,7 +134,7 @@ waitingRoom.onCountdownTick.subscribe((room: WaitingRoom): void => {
 
 waitingRoom.onPlayerJoin.subscribe((event: WaitingRoomJoinEvent): void => {
 	const players: Player[] = event.room.getPlayers();
-	const message: string = `§7${event.player.name} joined the game [${players.length}/${event.room.maxPlayersForCompletion}]`;
+	const message: string = `§7${event.player.name} joined the game [${players.length}/${event.room.maxPlayers}]`;
 	for (const p of players) {
 		p.sendMessage(message);
 	}
@@ -143,7 +142,7 @@ waitingRoom.onPlayerJoin.subscribe((event: WaitingRoomJoinEvent): void => {
 
 waitingRoom.onPlayerLeave.subscribe((event: WaitingRoomLeaveEvent): void => {
 	const players: Player[] = event.room.getPlayers();
-	const message: string = `§7${event.playerName} left the game [${players.length}/${event.room.maxPlayersForCompletion}]`;
+	const message: string = `§7${event.playerName} left the game [${players.length}/${event.room.maxPlayers}]`;
 	for (const p of players) {
 		p.sendMessage(message);
 	}
@@ -284,7 +283,7 @@ world.afterEvents.playerSpawn.subscribe((event: PlayerSpawnAfterEvent): void => 
 world.afterEvents.worldLoad.subscribe(() => {
 	Team.clearAllPlayerStyles();
 	for (const t of teams) {
-		t.initEliminationManager(teleportLocationDefault());
+		t.eliminationManager = new EliminationManager(teleportLocationDefault());
 		if (t.eliminationManager === null) {
 			continue;
 		}
@@ -292,7 +291,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 		t.eliminationManager.spawnPoint.facing.y = -63;
 		t.eliminationManager.canRespawn = true;
 		t.eliminationManager.respawnTimeTicks = 100;
-		t.eliminationManager.onRespawnTick.subscribe((event: PlayerRespawnEvent): void => {
+		t.eliminationManager.onRespawnTick.subscribe((event: PlayerRespawnTickEvent): void => {
 			if (event.isInitialTick) {
 				event.player.setGameMode(GameMode.Spectator);
 				const deathLocation = deathLocationTracker.getDeathLocation(event.player.id);

@@ -1,9 +1,8 @@
 import { type Player, world } from "@minecraft/server";
 import { ColorCode } from "../shared/colorCodes";
 import { DyeColorId } from "../shared/dyeColorId";
-import type { TeleportLocation } from "../shared/locations";
 import { PlayerManager } from "../shared/playerManager";
-import { EliminationManager, type PlayerEliminationEvent } from "./eliminationManager";
+import type { EliminationManager, PlayerEliminationEvent } from "./eliminationManager";
 
 export class Team {
 	public name: string;
@@ -32,34 +31,39 @@ export class Team {
 		return this._eliminationManager;
 	}
 
-	private handleElimination = (event: PlayerEliminationEvent): void => {
-		if (event.player === null) {
-			return;
-		}
-		this._activePlayers.remove(event.player);
-		this._eliminatedPlayers.add(event.player);
-	};
-
-	public initEliminationManager(spawnPoint: TeleportLocation): void {
-		this.removeEliminationManager();
-		this._eliminationManager = new EliminationManager(spawnPoint);
-		this._eliminationManager.onPlayerElimination.subscribe(this.handleElimination);
-	}
-
-	public removeEliminationManager(): void {
+	public set eliminationManager(manager: EliminationManager | null) {
 		if (this._eliminationManager !== null) {
 			this._eliminationManager.shutdown();
+		}
+		if (manager === null) {
 			this._eliminationManager = null;
+		} else {
+			this._eliminationManager = manager;
+			this._eliminationManager.onPlayerElimination.subscribe(this.handleElimination);
 		}
 	}
 
+	private handleElimination = (event: PlayerEliminationEvent): void => {
+		this._activePlayers.remove(event.playerId);
+		if (event.player === null) {
+			// Player disconnected
+			this._eliminatedPlayers.remove(event.playerId);
+		} else {
+			this._eliminatedPlayers.add(event.player);
+		}
+	};
+
 	public shutdown(): void {
+		this.reset();
 		this._activePlayers.shutdown();
 		this._eliminatedPlayers.shutdown();
-		this.removeEliminationManager();
+		if (this._eliminationManager !== null) {
+			this._eliminationManager.shutdown();
+		}
 	}
 
 	public join(player: Player): boolean {
+		// Not doing this._eliminatedPlayers.has() so an eliminated player can be added back to a team using this.join()
 		if (this._activePlayers.has(player) || this._activePlayers.size >= this.maxPlayers) {
 			return false;
 		}
@@ -79,7 +83,7 @@ export class Team {
 	}
 
 	public leave(player: Player): boolean {
-		if (!this._activePlayers.remove(player)) {
+		if (!(this._activePlayers.remove(player) || this._eliminatedPlayers.remove(player))) {
 			return false;
 		}
 		Team._globalPlayerIds.delete(player.id);
@@ -91,8 +95,14 @@ export class Team {
 	}
 
 	public reset(): void {
-		this._activePlayers.clear();
-		this._eliminatedPlayers.clear();
+		for (const p of this._activePlayers.getPlayerIds()) {
+			Team._globalPlayerIds.delete(p);
+			this._activePlayers.remove(p);
+		}
+		for (const p of this._eliminatedPlayers.getPlayerIds()) {
+			Team._globalPlayerIds.delete(p);
+			this._eliminatedPlayers.remove(p);
+		}
 		if (this._eliminationManager !== null) {
 			this._eliminationManager.clearPlayers();
 		}

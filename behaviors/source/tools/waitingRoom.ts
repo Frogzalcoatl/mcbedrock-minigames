@@ -38,17 +38,14 @@ export interface WaitingRoomLeaveEvent {
 
 export interface WaitingRoomConfig {
 	countdownDurationSeconds: number;
-	maxPlayersForCompletion: number;
-	minPlayersForCompletion: number;
+	maxPlayers: number;
 	playersToStartCountdown: number;
 }
 
 export class WaitingRoom {
 	public playersToStartCountdown: number;
 
-	public minPlayersForCompletion: number;
-
-	public maxPlayersForCompletion: number;
+	public maxPlayers: number;
 
 	public countdownDurationSeconds: number;
 
@@ -76,8 +73,7 @@ export class WaitingRoom {
 
 	public constructor(config: WaitingRoomConfig) {
 		this.playersToStartCountdown = config.playersToStartCountdown;
-		this.minPlayersForCompletion = config.minPlayersForCompletion;
-		this.maxPlayersForCompletion = config.maxPlayersForCompletion;
+		this.maxPlayers = config.maxPlayers;
 		this.countdownDurationSeconds = config.countdownDurationSeconds;
 		this.secondsRemaining = config.countdownDurationSeconds;
 		this.onPlayerJoin = new EventSignal();
@@ -98,6 +94,11 @@ export class WaitingRoom {
 	}
 
 	private handleDisconnect = (event: PlayerLeaveAfterEvent): void => {
+		if (this._players.size === 0) {
+			this.stopCountdownTick();
+			this.stopWaitingTick();
+		}
+		this.updateFullState();
 		this.onPlayerLeave.triggerEvent({
 			playerId: event.playerId,
 			playerName: event.playerName,
@@ -134,9 +135,7 @@ export class WaitingRoom {
 			return;
 		}
 		this._state =
-			this._players.size >= this.maxPlayersForCompletion
-				? WaitingRoomState.Full
-				: WaitingRoomState.Open;
+			this._players.size >= this.maxPlayers ? WaitingRoomState.Full : WaitingRoomState.Open;
 	}
 
 	private waitingTick = (): void => {
@@ -184,7 +183,9 @@ export class WaitingRoom {
 	}
 
 	public leave(player: Player): void {
-		this._players.remove(player);
+		if (!this._players.remove(player)) {
+			return;
+		}
 		if (this._players.size === 0) {
 			this.stopCountdownTick();
 			this.stopWaitingTick();
@@ -222,5 +223,6 @@ export class WaitingRoom {
 			system.clearRun(this._countdownIntervalId);
 			this._countdownIntervalId = null;
 		}
+		this._players.shutdown();
 	}
 }
