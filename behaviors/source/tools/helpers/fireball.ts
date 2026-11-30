@@ -18,7 +18,7 @@ export function throwFireballFromEntity(
 		z: headLocation.z + viewDirection.z * entityAabb.extent.z,
 	};
 	const fireballEntity: Entity = entity.dimension.spawnEntity(fireballTypeId, spawnLocation);
-	const fireballImpulse: Vector3 = {
+	const velocity: Vector3 = {
 		x: viewDirection.x * speed,
 		y: viewDirection.y * speed,
 		z: viewDirection.z * speed,
@@ -26,6 +26,6 @@ export function throwFireballFromEntity(
 	const projectile = fireballEntity.getComponent(EntityComponentTypes.Projectile);
 	if (projectile !== undefined) {
 		projectile.owner = entity;
+		projectile.shoot(velocity);
 	}
-	fireballEntity.applyImpulse(fireballImpulse);
 }
