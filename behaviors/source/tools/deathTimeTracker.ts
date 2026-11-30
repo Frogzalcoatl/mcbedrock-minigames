@@ -5,6 +5,7 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
+import { isEntityValid } from "./shared/entityState";
 
 export class DeathTimeTracker {
 	private readonly _deathTimes: Map<string, number>;
@@ -16,7 +17,7 @@ export class DeathTimeTracker {
 	}
 
 	private entityDie = (event: EntityDieAfterEvent): void => {
-		if (event.deadEntity instanceof Player === false || !event.deadEntity.isValid) {
+		if (event.deadEntity instanceof Player === false || !isEntityValid(event.deadEntity)) {
 			return;
 		}
 		this._deathTimes.set(event.deadEntity.id, system.currentTick);

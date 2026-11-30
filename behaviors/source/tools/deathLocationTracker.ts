@@ -7,6 +7,7 @@ import {
 	type Vector3,
 	world,
 } from "@minecraft/server";
+import { isEntityValid } from "./shared/entityState";
 
 export interface DeathLocation {
 	dimension: Dimension;
@@ -23,7 +24,7 @@ export class DeathLocationTracker {
 	}
 
 	private entityDie = (event: EntityDieAfterEvent): void => {
-		if (event.deadEntity instanceof Player === false || !event.deadEntity.isValid) {
+		if (event.deadEntity instanceof Player === false || !isEntityValid(event.deadEntity)) {
 			return;
 		}
 		this._locations.set(event.deadEntity.id, {

@@ -5,6 +5,7 @@ import {
 	world,
 } from "@minecraft/server";
 import type { DeathTimeTracker } from "../deathTimeTracker";
+import { isEntityValid } from "../shared/entityState";
 import { EliminationManager } from "./eliminationManager";
 
 export class EliminationManagerAutoRespawn {
@@ -17,7 +18,7 @@ export class EliminationManagerAutoRespawn {
 	}
 
 	private entityDie = (event: EntityDieAfterEvent): void => {
-		if (!event.deadEntity.isValid || event.deadEntity instanceof Player === false) {
+		if (!isEntityValid(event.deadEntity) || event.deadEntity instanceof Player === false) {
 			return;
 		}
 		const manager = EliminationManager.findPlayer(event.deadEntity.id);

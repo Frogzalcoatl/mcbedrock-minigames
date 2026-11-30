@@ -8,6 +8,7 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
+import { isEntityValid } from "./shared/entityState";
 import { EventSignal } from "./shared/eventSignal";
 
 interface KillTrackerValue {
@@ -74,7 +75,11 @@ export class KillTracker {
 			return undefined;
 		}
 		const hitter: Entity | undefined = world.getEntity(value.hitterId);
-		return hitter?.isValid ? hitter : undefined;
+		if (hitter === undefined) {
+			return undefined;
+		} else {
+			return isEntityValid(hitter) ? hitter : undefined;
+		}
 	}
 
 	private onTimeoutExpire(playerId: string, expectedExpireTick: number): void {
@@ -154,13 +159,17 @@ export class KillTracker {
 	};
 
 	private entityHurt = (event: EntityHurtAfterEvent): void => {
-		if (event.damageSource.damagingEntity?.isValid && event.hurtEntity instanceof Player) {
+		if (
+			event.damageSource.damagingEntity !== undefined &&
+			isEntityValid(event.damageSource.damagingEntity) &&
+			event.hurtEntity instanceof Player
+		) {
 			this.setHitter(event.hurtEntity, event.damageSource.damagingEntity);
 		}
 	};
 
 	private entityDie = (event: EntityDieAfterEvent): void => {
-		if (!event.deadEntity.isValid || event.deadEntity instanceof Player === false) {
+		if (!isEntityValid(event.deadEntity) || event.deadEntity instanceof Player === false) {
 			return;
 		}
 		let lastHitterId: string | undefined;
