@@ -1,6 +1,7 @@
 import { EntityDamageCause } from "@minecraft/server";
 
 export function formatTimeSeconds(seconds: number): string {
+	seconds = Math.max(0, Math.floor(seconds));
 	const hours: number = Math.floor(seconds / 3600);
 	const remainingMinutes: number = Math.floor(seconds / 60) % 60;
 	const remainingSeconds: number = seconds % 60;
